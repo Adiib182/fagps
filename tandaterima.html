@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Serah Terima Dokumen</title>
+  <title>Serah Terima Dokumen — Green Pramuka Square</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Library jsPDF ringan untuk generate bukti PDF resmi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -45,7 +47,7 @@
       line-height: 1.5;
     }
 
-    /* Top Header & Segmented Navigation */
+    /* Sticky Topbar */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -56,7 +58,7 @@
     }
 
     .topbar-inner {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -66,7 +68,7 @@
 
     .brand {
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
@@ -74,8 +76,8 @@
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       background: var(--primary);
       border-radius: 50%;
     }
@@ -108,9 +110,9 @@
 
     /* Main Container */
     .main {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: 16px 16px 40px 16px;
+      padding: 16px 16px 48px 16px;
     }
 
     .card {
@@ -136,10 +138,7 @@
     }
 
     /* Form Controls */
-    .field {
-      margin-bottom: 16px;
-    }
-
+    .field { margin-bottom: 16px; }
     .field-header {
       display: flex;
       justify-content: space-between;
@@ -268,11 +267,6 @@
       z-index: 2;
     }
 
-    .btn-clear:active {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-
     /* Primary Buttons */
     .btn {
       width: 100%;
@@ -342,10 +336,22 @@
       margin-bottom: 14px;
     }
 
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .filter-pills {
       display: flex;
       gap: 6px;
-      overflow-x: auto;
     }
 
     .pill {
@@ -357,7 +363,6 @@
       background: var(--surface);
       color: var(--text-muted);
       cursor: pointer;
-      white-space: nowrap;
     }
 
     .pill.active {
@@ -366,7 +371,13 @@
       border-color: var(--accent);
     }
 
-    /* Task Cards in Admin */
+    .total-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Task Cards */
     .task-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -381,6 +392,13 @@
       align-items: flex-start;
       gap: 10px;
       margin-bottom: 4px;
+    }
+
+    .task-ref {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
     }
 
     .task-dest {
@@ -424,10 +442,11 @@
     .card-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-xs {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
@@ -435,10 +454,9 @@
       background: var(--surface);
       color: var(--text-main);
       cursor: pointer;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
     .btn-xs-primary {
@@ -447,37 +465,153 @@
       border-color: #dbeafe;
     }
 
+    .btn-xs-dark {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .btn-xs-danger {
       color: var(--danger-text);
     }
 
-    /* Modal Preview TTD */
+    /* Pagination Bar */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .page-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Modal Preview Tanda Terima Resmi (PDF Preview) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
+      overflow-y: auto;
     }
 
     .modal-box {
       background: var(--surface);
       border-radius: var(--radius-lg);
-      max-width: 420px;
+      max-width: 480px;
       width: 100%;
-      padding: 18px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
     }
 
-    .modal-img {
-      width: 100%;
+    /* Desain Lembar Tanda Terima di dalam Modal */
+    .receipt-sheet {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 18px;
+      background: #ffffff;
+      margin: 12px 0 16px 0;
+      font-size: 13px;
+    }
+
+    .rs-header {
+      border-bottom: 2px solid var(--text-main);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .rs-company {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .rs-subcompany {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .rs-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      padding: 3px 8px;
+      border-radius: 4px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      margin: 12px 0;
-      background: #fff;
+    }
+
+    .rs-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .rs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .rs-table td {
+      padding: 5px 0;
+      vertical-align: top;
+      font-size: 12.5px;
+    }
+
+    .rs-table td:first-child {
+      width: 34%;
+      color: var(--text-muted);
+    }
+
+    .rs-table td:last-child {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .rs-sig-area {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .rs-sig-img {
+      max-height: 110px;
+      max-width: 100%;
+      display: block;
+      margin: 4px auto;
     }
 
     .hidden { display: none !important; }
@@ -490,7 +624,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>DocTrack</span>
+        <span>DocTrack • GPS</span>
       </div>
       <div class="segmented">
         <button class="seg-btn active" id="tabKurir" onclick="bukaTab('kurir')">Kurir</button>
@@ -510,7 +644,7 @@
         <div class="field">
           <div class="field-header">
             <label for="pilihTugas">Tujuan Pengiriman</label>
-            <button type="button" class="link-action" onclick="muatData()">Muat Ulang</button>
+            <button type="button" class="link-action" onclick="muatTugasKurir()">Muat Ulang</button>
           </div>
           <select id="pilihTugas" onchange="tampilkanDetailKurir()">
             <option value="">Memuat daftar tujuan...</option>
@@ -557,7 +691,7 @@
         <h2 class="section-title">Akses Panel Admin</h2>
         <p class="section-sub">Masukkan PIN untuk mengelola jadwal & bukti pengiriman.</p>
         <div class="field">
-          <input type="password" id="inputPin" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:700;">
+          <input type="password" id="inputPin" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:700;" onkeyup="if(event.key==='Enter') cekPinAdmin()">
         </div>
         <button type="button" class="btn btn-dark" id="btnLoginAdmin" onclick="cekPinAdmin()">Masuk</button>
       </div>
@@ -586,24 +720,37 @@
         <button type="button" class="btn btn-ghost hidden" id="btnBatalEdit" onclick="batalEditAdmin()">Batal Edit</button>
       </div>
 
-      <!-- List Monitoring -->
+      <!-- List Monitoring dengan Server Pagination -->
       <div class="card">
         <div class="field-header" style="margin-bottom:12px;">
           <h2 class="section-title" style="margin:0;">Riwayat & Status</h2>
-          <button type="button" class="link-action" onclick="muatData()">Segarkan</button>
+          <button type="button" class="link-action" onclick="muatDataAdmin(currentPage)">Segarkan</button>
         </div>
 
         <div class="admin-controls">
-          <input type="text" id="searchAdmin" placeholder="Cari tujuan atau nama penerima..." oninput="renderListAdmin()" style="padding:10px 12px; font-size:14px;">
-          <div class="filter-pills">
-            <button type="button" class="pill active" onclick="setFilter('all', this)">Semua</button>
-            <button type="button" class="pill" onclick="setFilter('pending', this)">Belum Terkirim</button>
-            <button type="button" class="pill" onclick="setFilter('terkirim', this)">Terkirim</button>
+          <div class="search-row">
+            <input type="text" id="searchAdmin" placeholder="Cari tujuan, penerima, dokumen, atau tgl (mis: 12/2026)..." onkeyup="if(event.key==='Enter') cariDataAdmin()" style="padding:10px 12px; font-size:13.5px;">
+            <button type="button" class="btn btn-dark" style="width:auto; padding:0 16px; font-size:13px;" onclick="cariDataAdmin()">Cari</button>
+          </div>
+          <div class="filter-row">
+            <div class="filter-pills">
+              <button type="button" class="pill active" onclick="setFilter('all', this)">Semua</button>
+              <button type="button" class="pill" onclick="setFilter('pending', this)">Pending</button>
+              <button type="button" class="pill" onclick="setFilter('terkirim', this)">Terkirim</button>
+            </div>
+            <span class="total-info" id="totalDataInfo">0 data</span>
           </div>
         </div>
 
         <div id="listAdminContainer">
-          <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px 0;">Memuat data...</p>
+          <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">Memuat data...</p>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination" id="paginationBar">
+          <button type="button" class="page-btn" id="btnPrev" onclick="gantiHalaman(-1)">← Sebelumnya</button>
+          <span class="page-indicator" id="pageIndicator">Hal 1 / 1</span>
+          <button type="button" class="page-btn" id="btnNext" onclick="gantiHalaman(1)">Berikutnya →</button>
         </div>
       </div>
 
@@ -611,18 +758,52 @@
 
   </main>
 
-  <!-- Modal Preview Tanda Tangan -->
-  <div class="modal-backdrop" id="modalTtd" onclick="tutupModal(event)">
+  <!-- Modal View & Download PDF Tanda Terima Resmi -->
+  <div class="modal-backdrop" id="modalPdf" onclick="tutupModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="field-header" style="margin-bottom:4px;">
-        <strong style="font-size:15px;" id="modalJudul">Bukti Tanda Tangan</strong>
-        <button type="button" class="link-action" style="color:var(--text-muted); font-size:18px;" onclick="document.getElementById('modalTtd').style.display='none'">✕</button>
+        <strong style="font-size:15px;">Bukti Tanda Terima Digital</strong>
+        <button type="button" class="link-action" style="color:var(--text-muted); font-size:18px;" onclick="document.getElementById('modalPdf').style.display='none'">✕</button>
       </div>
-      <div style="font-size:12px; color:var(--text-muted);" id="modalSub">-</div>
-      <img id="modalGambar" class="modal-img" src="" alt="Tanda Tangan">
+
+      <!-- Pratinjau Lembar Tanda Terima -->
+      <div class="receipt-sheet">
+        <div class="rs-header">
+          <div>
+            <div class="rs-company">PT SINAR CEMPAKA SUKSES</div>
+            <div class="rs-subcompany">Green Pramuka Square • Jakarta Pusat</div>
+          </div>
+          <div class="rs-badge" id="pdfNoRef">TTD-0001</div>
+        </div>
+        <div class="rs-title">Tanda Terima Dokumen</div>
+        <table class="rs-table">
+          <tr>
+            <td>Waktu Diterima</td>
+            <td id="pdfWaktu">-</td>
+          </tr>
+          <tr>
+            <td>Tujuan / Unit</td>
+            <td id="pdfTujuan">-</td>
+          </tr>
+          <tr>
+            <td>Rincian Dokumen</td>
+            <td id="pdfKeterangan">-</td>
+          </tr>
+          <tr>
+            <td>Nama Penerima</td>
+            <td id="pdfPenerima">-</td>
+          </tr>
+        </table>
+        <div class="rs-sig-area">
+          <div style="font-size:11px; color:var(--text-muted);">Tanda Tangan Penerima:</div>
+          <div id="pdfSigLoading" style="font-size:12px; color:var(--primary); padding:24px 0;">Memuat tanda tangan...</div>
+          <img id="pdfSigImg" class="rs-sig-img hidden" src="" alt="Tanda Tangan">
+        </div>
+      </div>
+
       <div style="display:flex; gap:8px;">
-        <a id="modalLinkDrive" href="#" target="_blank" class="btn btn-dark" style="padding:10px; font-size:13px; text-decoration:none;">Buka File Asli</a>
-        <button type="button" class="btn btn-ghost" style="margin-top:0; padding:10px; font-size:13px;" onclick="document.getElementById('modalTtd').style.display='none'">Tutup</button>
+        <button type="button" class="btn btn-dark" id="btnDownloadPdf" onclick="unduhPdfResmi()" style="padding:11px; font-size:13.5px;">Download PDF Resmi</button>
+        <button type="button" class="btn btn-ghost" style="margin-top:0; padding:11px; font-size:13.5px; width:auto;" onclick="document.getElementById('modalPdf').style.display='none'">Tutup</button>
       </div>
     </div>
   </div>
@@ -631,10 +812,17 @@
   // TEMPEL WEB APP URL GOOGLE APPS SCRIPT ANDA DI SINI
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbw9UZKOP5hFy_vNnC1-C3L1oWWaSBUClLImS423n6n4JKuqZBWOx1WhCMNUV0IJmWEg/exec';
 
-  let semuaData = [];
   let tugasPending = [];
+  let adminItems = [];
   let adminSudahLogin = false;
   let filterAktif = 'all';
+  let currentPage = 1;
+  let totalPages = 1;
+  const LIMIT_PER_PAGE = 10;
+
+  // Data aktif untuk generate PDF
+  let activePdfData = null;
+  let activePdfSigBase64 = null;
 
   const canvas = document.getElementById('canvasTTD');
   const ctx = canvas.getContext('2d');
@@ -666,7 +854,7 @@
 
   window.onload = function() {
     resizeCanvas();
-    muatData();
+    muatTugasKurir();
   };
 
   function bukaTab(tab) {
@@ -680,12 +868,12 @@
       document.getElementById('tabKurir').classList.add('active');
       document.getElementById('viewKurir').classList.remove('hidden');
       resizeCanvas();
-      muatData();
+      muatTugasKurir();
     } else {
       document.getElementById('tabAdmin').classList.add('active');
       if (adminSudahLogin) {
         document.getElementById('viewAdmin').classList.remove('hidden');
-        muatData();
+        muatDataAdmin(1);
       } else {
         document.getElementById('viewPinAdmin').classList.remove('hidden');
         setTimeout(() => document.getElementById('inputPin').focus(), 100);
@@ -716,40 +904,34 @@
     }
   }
 
-  async function muatData() {
+  // ==================== LOGIKA KURIR ====================
+  async function muatTugasKurir() {
     const select = document.getElementById('pilihTugas');
     select.innerHTML = '<option value="">Memuat daftar tujuan...</option>';
     document.getElementById('boxKeterangan').style.display = 'none';
 
     try {
-      const response = await fetch(`${GAS_URL}?action=getSemuaData`);
+      const response = await fetch(`${GAS_URL}?action=getTugasKurir`);
       const res = await response.json();
       
       if (res.status === 'sukses') {
-        semuaData = res.data;
-        tugasPending = semuaData.filter(item => item.status.toLowerCase() !== 'terkirim').reverse();
-        renderDropdownKurir();
-        if (adminSudahLogin) renderListAdmin();
+        tugasPending = res.data;
+        if (tugasPending.length === 0) {
+          select.innerHTML = '<option value="">Tidak ada jadwal pengiriman</option>';
+        } else {
+          select.innerHTML = '<option value="">Pilih tujuan pengiriman...</option>';
+          tugasPending.forEach((item, index) => {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.text = item.tujuan;
+            select.appendChild(opt);
+          });
+        }
       } else {
         select.innerHTML = '<option value="">Gagal memuat data</option>';
       }
     } catch (e) {
       select.innerHTML = '<option value="">Koneksi terputus. Klik Muat Ulang</option>';
-    }
-  }
-
-  function renderDropdownKurir() {
-    const select = document.getElementById('pilihTugas');
-    if (tugasPending.length === 0) {
-      select.innerHTML = '<option value="">Tidak ada jadwal pengiriman</option>';
-    } else {
-      select.innerHTML = '<option value="">Pilih tujuan pengiriman...</option>';
-      tugasPending.forEach((item, index) => {
-        const opt = document.createElement('option');
-        opt.value = index;
-        opt.text = item.tujuan;
-        select.appendChild(opt);
-      });
     }
   }
 
@@ -764,7 +946,6 @@
     box.style.display = 'block';
   }
 
-  // Smooth Signature Drawing (Pointer Events)
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -851,47 +1032,79 @@
     document.getElementById('suksesContainer').style.display = 'none';
     document.getElementById('formContainer').style.display = 'block';
     resizeCanvas();
-    muatData();
+    muatTugasKurir();
   }
 
-  // ==================== ADMIN FUNCTIONS ====================
+  // ==================== LOGIKA ADMIN & PAGINATION ====================
   function setFilter(status, el) {
     filterAktif = status;
     document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
     el.classList.add('active');
-    renderListAdmin();
+    muatDataAdmin(1);
+  }
+
+  function cariDataAdmin() {
+    muatDataAdmin(1);
+  }
+
+  function gantiHalaman(delta) {
+    const target = currentPage + delta;
+    if (target >= 1 && target <= totalPages) {
+      muatDataAdmin(target);
+    }
+  }
+
+  async function muatDataAdmin(page = 1) {
+    const container = document.getElementById('listAdminContainer');
+    container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">Memuat data...</p>';
+    
+    const search = encodeURIComponent(document.getElementById('searchAdmin').value.trim());
+    const url = `${GAS_URL}?action=getDataAdmin&page=${page}&limit=${LIMIT_PER_PAGE}&status=${filterAktif}&search=${search}`;
+
+    try {
+      const response = await fetch(url);
+      const res = await response.json();
+
+      if (res.status === 'sukses') {
+        const data = res.result;
+        adminItems = data.items;
+        currentPage = data.page;
+        totalPages = data.totalPages;
+
+        document.getElementById('totalDataInfo').innerText = `${data.total} data`;
+        document.getElementById('pageIndicator').innerText = `Hal ${currentPage} / ${totalPages}`;
+        document.getElementById('btnPrev').disabled = currentPage <= 1;
+        document.getElementById('btnNext').disabled = currentPage >= totalPages;
+
+        renderListAdmin();
+      } else {
+        container.innerHTML = '<p style="text-align:center; color:var(--danger-text); font-size:13px;">Gagal memuat data.</p>';
+      }
+    } catch (e) {
+      container.innerHTML = '<p style="text-align:center; color:var(--danger-text); font-size:13px;">Koneksi terputus.</p>';
+    }
   }
 
   function renderListAdmin() {
     const container = document.getElementById('listAdminContainer');
-    const keyword = document.getElementById('searchAdmin').value.toLowerCase().trim();
-
-    const filtered = semuaData.filter(item => {
-      const isDone = item.status.toLowerCase() === 'terkirim';
-      if (filterAktif === 'pending' && isDone) return false;
-      if (filterAktif === 'terkirim' && !isDone) return false;
-      if (keyword && !item.tujuan.toLowerCase().includes(keyword) && !item.penerima.toLowerCase().includes(keyword) && !item.keterangan.toLowerCase().includes(keyword)) {
-        return false;
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
+    if (adminItems.length === 0) {
       container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">Tidak ada data yang cocok.</p>';
       return;
     }
 
     let html = '';
-    filtered.forEach(item => {
+    adminItems.forEach((item, index) => {
       const isDone = item.status.toLowerCase() === 'terkirim';
       const safeTujuan = item.tujuan.replace(/'/g, "\\'");
       const safeKet = item.keterangan.replace(/'/g, "\\'");
-      const safePenerima = item.penerima.replace(/'/g, "\\'");
 
       html += `
         <div class="task-card">
           <div class="task-top">
-            <div class="task-dest">${item.tujuan}</div>
+            <div>
+              <div class="task-ref">${item.noRef}</div>
+              <div class="task-dest">${item.tujuan}</div>
+            </div>
             <span class="status-tag ${isDone ? 'tag-done' : 'tag-pending'}">${item.status}</span>
           </div>
           <div class="task-doc">${item.keterangan}</div>
@@ -902,7 +1115,7 @@
             </div>
           ` : ''}
           <div class="card-actions">
-            ${isDone && item.linkTtd ? `<button type="button" class="btn-xs btn-xs-primary" onclick="lihatTtd('${item.linkTtd}', '${safeTujuan}', '${safePenerima}', '${item.waktu}')">Lihat TTD</button>` : ''}
+            ${isDone && item.linkTtd ? `<button type="button" class="btn-xs btn-xs-dark" onclick="bukaModalPdf(${index})">Lihat & PDF Tanda Terima</button>` : ''}
             ${!isDone ? `<button type="button" class="btn-xs" onclick="siapkanEdit(${item.row}, '${safeTujuan}', '${safeKet}')">Edit</button>` : ''}
             <button type="button" class="btn-xs btn-xs-danger" onclick="hapusTugas(${item.row}, '${safeTujuan}')">Hapus</button>
           </div>
@@ -912,24 +1125,136 @@
     container.innerHTML = html;
   }
 
-  function lihatTtd(driveUrl, tujuan, penerima, waktu) {
-    // Konversi link view Google Drive menjadi direct image preview
-    const match = driveUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    const imgSrc = match ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800` : driveUrl;
+  // ==================== GENERATE BUKTI PDF RESMI ====================
+  async function bukaModalPdf(index) {
+    const item = adminItems[index];
+    activePdfData = item;
+    activePdfSigBase64 = null;
 
-    document.getElementById('modalJudul').innerText = tujuan;
-    document.getElementById('modalSub').innerText = `Diterima oleh ${penerima} • ${waktu}`;
-    document.getElementById('modalGambar').src = imgSrc;
-    document.getElementById('modalLinkDrive').href = driveUrl;
-    document.getElementById('modalTtd').style.display = 'flex';
-  }
+    document.getElementById('pdfNoRef').innerText = item.noRef;
+    document.getElementById('pdfWaktu').innerText = item.waktu;
+    document.getElementById('pdfTujuan').innerText = item.tujuan;
+    document.getElementById('pdfKeterangan').innerText = item.keterangan;
+    document.getElementById('pdfPenerima').innerText = item.penerima;
 
-  function tutupModal(e) {
-    if (e.target.id === 'modalTtd') {
-      document.getElementById('modalTtd').style.display = 'none';
+    const imgEl = document.getElementById('pdfSigImg');
+    const loadEl = document.getElementById('pdfSigLoading');
+    const btnPdf = document.getElementById('btnDownloadPdf');
+
+    imgEl.classList.add('hidden');
+    loadEl.classList.remove('hidden');
+    loadEl.innerText = 'Memuat tanda tangan digital...';
+    btnPdf.disabled = true;
+
+    document.getElementById('modalPdf').style.display = 'flex';
+
+    try {
+      const response = await fetch(`${GAS_URL}?action=getTtdBase64&url=${encodeURIComponent(item.linkTtd)}`);
+      const res = await response.json();
+      if (res.status === 'sukses') {
+        activePdfSigBase64 = res.base64;
+        imgEl.src = res.base64;
+        loadEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        btnPdf.disabled = false;
+      } else {
+        loadEl.innerText = 'Gagal memuat gambar tanda tangan.';
+      }
+    } catch (e) {
+      loadEl.innerText = 'Koneksi error saat memuat tanda tangan.';
     }
   }
 
+  function unduhPdfResmi() {
+    if (!activePdfData) return;
+    const { jsPDF } = window.jspdf;
+    // Ukuran kertas A5 Landscape / struk bukti resmi (148 x 210 mm)
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
+
+    // Kop Perusahaan
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(15, 23, 42);
+    doc.text('PT SINAR CEMPAKA SUKSES', 14, 18);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Pengelola Green Pramuka Square • Jakarta Pusat', 14, 23);
+
+    // Nomor Referensi di kanan atas
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`No. Ref: ${activePdfData.noRef}`, 134, 18, { align: 'right' });
+
+    // Garis Kop
+    doc.setDrawColor(15, 23, 42);
+    doc.setLineWidth(0.6);
+    doc.line(14, 27, 134, 27);
+
+    // Judul Dokumen
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('BUKTI TANDA TERIMA DOKUMEN', 74, 36, { align: 'center' });
+
+    // Tabel Rincian
+    doc.setFontSize(9.5);
+    let y = 47;
+    const drawRow = (label, value) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 116, 139);
+      doc.text(label, 14, y);
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(15, 23, 42);
+      const splitVal = doc.splitTextToSize(`:  ${value}`, 82);
+      doc.text(splitVal, 50, y);
+      y += (splitVal.length * 5) + 3;
+    };
+
+    drawRow('Waktu Diterima', activePdfData.waktu);
+    drawRow('Tujuan / Penerima', activePdfData.tujuan);
+    drawRow('Rincian Dokumen', activePdfData.keterangan);
+    drawRow('Nama Penerima', activePdfData.penerima);
+
+    // Kotak Tanda Tangan
+    y += 4;
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(14, y, 120, 56, 3, 3);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Tanda Tangan Penerima:', 74, y + 7, { align: 'center' });
+
+    if (activePdfSigBase64) {
+      doc.addImage(activePdfSigBase64, 'PNG', 34, y + 10, 80, 38);
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`( ${activePdfData.penerima} )`, 74, y + 52, { align: 'center' });
+
+    // Footer Validasi Digital
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(148, 163, 184);
+    doc.text('Dokumen ini dicetak secara otomatis dari sistem Tanda Terima Digital PT Sinar Cempaka Sukses.', 74, 198, { align: 'center' });
+
+    const safeFileName = activePdfData.tujuan.replace(/[^a-zA-Z0-9]/g, '_');
+    doc.save(`Tanda_Terima_${activePdfData.noRef}_${safeFileName}.pdf`);
+  }
+
+  function tutupModal(e) {
+    if (e.target.id === 'modalPdf') {
+      document.getElementById('modalPdf').style.display = 'none';
+    }
+  }
+
+  // ==================== CRUD ADMIN ====================
   async function simpanTugasAdmin() {
     const rowId = document.getElementById('editRowId').value;
     const tujuan = document.getElementById('adminTujuan').value.trim();
@@ -950,7 +1275,7 @@
         if (res.status === 'sukses') {
           document.getElementById('adminTujuan').value = '';
           document.getElementById('adminKeterangan').value = '';
-          muatData();
+          muatDataAdmin(1);
         } else {
           alert('Gagal: ' + res.pesan);
         }
@@ -958,7 +1283,7 @@
         const res = await postGAS({ action: 'editTugas', row: Number(rowId), tujuan: tujuan, keterangan: keterangan });
         batalEditAdmin();
         if (res.status === 'sukses') {
-          muatData();
+          muatDataAdmin(currentPage);
         } else {
           alert('Gagal edit: ' + res.pesan);
         }
@@ -994,7 +1319,7 @@
     if (!confirm(`Hapus jadwal pengiriman untuk "${tujuan}"?`)) return;
     try {
       const res = await postGAS({ action: 'hapusTugas', row: row });
-      if (res.status === 'sukses') muatData();
+      if (res.status === 'sukses') muatDataAdmin(currentPage);
       else alert('Gagal menghapus: ' + res.pesan);
     } catch (e) {
       alert('Terjadi kesalahan koneksi.');
