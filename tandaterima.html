@@ -3,167 +3,644 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Sistem Tanda Terima Dokumen</title>
+  <title>Serah Terima Dokumen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #f1f5f9; margin: 0; padding: 14px; color: #0f172a; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-text: #059669;
+      --warn-bg: #fffbeb;
+      --warn-text: #d97706;
+      --danger-bg: #fef2f2;
+      --danger-text: #dc2626;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+
+    /* Top Header & Segmented Navigation */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 16px 40px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0 0 4px 0;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 18px 0;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .link-action {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-main);
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    /* Detail Dokumen Box */
+    .doc-preview {
+      background: var(--primary-soft);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .doc-preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .doc-preview-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    /* Signature Pad */
+    .sig-wrapper {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .sig-wrapper::after {
+      content: 'Tanda tangan di atas garis ini';
+      position: absolute;
+      bottom: 26px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+
+    .sig-line {
+      position: absolute;
+      bottom: 44px;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: #e2e8f0;
+      pointer-events: none;
+    }
+
+    canvas#canvasTTD {
+      width: 100%;
+      height: 200px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .btn-clear {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .btn-clear:active {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Primary Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn-dark { background: var(--accent); color: #ffffff; }
+    .btn-dark:hover { background: var(--accent-hover); }
+    .btn-dark:disabled { background: #94a3b8; cursor: not-allowed; }
     
-    .nav-bar { max-width: 600px; margin: 0 auto 14px auto; display: flex; background: #e2e8f0; padding: 4px; border-radius: 12px; }
-    .nav-btn { flex: 1; padding: 10px; border: none; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; background: transparent; color: #475569; transition: 0.2s; }
-    .nav-btn.active { background: #ffffff; color: #2563eb; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      padding: 11px;
+      font-size: 14px;
+    }
 
-    .container { max-width: 600px; margin: 0 auto; }
-    .card { background: #ffffff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 16px; }
-    h2 { margin: 0 0 16px 0; font-size: 19px; color: #0f172a; }
-    
-    .form-group { margin-bottom: 15px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
-    select, input, textarea { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #f8fafc; color: #0f172a; }
-    select:focus, input:focus, textarea:focus { outline: none; border-color: #2563eb; background: #ffffff; }
+    /* Success View */
+    .success-state {
+      text-align: center;
+      padding: 28px 20px;
+      display: none;
+    }
 
-    .info-dokumen { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; display: none; }
-    .info-dokumen span { font-size: 11px; font-weight: 700; color: #1d4ed8; text-transform: uppercase; display: block; margin-bottom: 4px; }
-    .info-dokumen p { margin: 0; font-size: 15px; color: #1e3a8a; font-weight: 600; }
+    .check-circle {
+      width: 52px;
+      height: 52px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px auto;
+    }
 
-    .ttd-box { border: 2px dashed #94a3b8; border-radius: 10px; background: #ffffff; position: relative; touch-action: none; }
-    canvas#canvasTTD { width: 100%; height: 185px; display: block; border-radius: 8px; }
-    .btn-clear { position: absolute; top: 8px; right: 8px; background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .time-pill {
+      display: inline-block;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 8px 0 18px 0;
+    }
 
-    .btn-primary { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-primary:disabled { background: #94a3b8; }
-    .btn-secondary { width: 100%; padding: 10px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    /* Admin Filter & Search */
+    .admin-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
-    .notif { display: none; text-align: center; padding: 20px; }
-    .notif h3 { color: #16a34a; margin: 0 0 8px 0; }
-    .badge-waktu { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; margin: 10px 0; }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
 
-    .task-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #f8fafc; }
-    .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-    .task-title { font-weight: 700; font-size: 15px; color: #0f172a; }
-    .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .badge-pending { background: #fef3c7; color: #b45309; }
-    .badge-done { background: #dcfce7; color: #15803d; }
-    .task-desc { font-size: 13px; color: #475569; margin-bottom: 8px; }
-    .task-meta { font-size: 12px; color: #64748b; background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
-    .task-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-view { background: #dbeafe; color: #1d4ed8; }
-    .btn-edit { background: #e2e8f0; color: #334155; }
-    .btn-del { background: #fee2e2; color: #dc2626; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-    .hidden { display: none; }
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Task Cards in Admin */
+    .task-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .task-dest {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .tag-pending { background: var(--warn-bg); color: var(--warn-text); }
+    .tag-done { background: var(--success-bg); color: var(--success-text); }
+
+    .task-doc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .receipt-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-xs {
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-xs-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #dbeafe;
+    }
+
+    .btn-xs-danger {
+      color: var(--danger-text);
+    }
+
+    /* Modal Preview TTD */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 420px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-img {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: 12px 0;
+      background: #fff;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="nav-bar">
-    <button class="nav-btn active" id="tabKurir" onclick="bukaTab('kurir')">🛵 Mode Kurir</button>
-    <button class="nav-btn" id="tabAdmin" onclick="bukaTab('admin')">🔐 Panel Admin</button>
-  </div>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>DocTrack</span>
+      </div>
+      <div class="segmented">
+        <button class="seg-btn active" id="tabKurir" onclick="bukaTab('kurir')">Kurir</button>
+        <button class="seg-btn" id="tabAdmin" onclick="bukaTab('admin')">Admin</button>
+      </div>
+    </div>
+  </header>
 
-  <div class="container">
-    
-    <!-- HALAMAN KURIR -->
+  <main class="main">
+
+    <!-- ==================== VIEW KURIR ==================== -->
     <div id="viewKurir">
       <div class="card" id="formContainer">
-        <h2>📦 Serah Terima Dokumen</h2>
+        <h1 class="section-title">Serah Terima Dokumen</h1>
+        <p class="section-sub">Pilih tujuan pengiriman dan minta tanda tangan penerima.</p>
 
-        <div class="form-group">
-          <label>1. Pilih Tujuan Pengiriman</label>
+        <div class="field">
+          <div class="field-header">
+            <label for="pilihTugas">Tujuan Pengiriman</label>
+            <button type="button" class="link-action" onclick="muatData()">Muat Ulang</button>
+          </div>
           <select id="pilihTugas" onchange="tampilkanDetailKurir()">
-            <option value="">Memuat daftar pengiriman...</option>
+            <option value="">Memuat daftar tujuan...</option>
           </select>
-          <button type="button" class="btn-secondary" onclick="muatData()">🔄 Segarkan Daftar Kiriman</button>
         </div>
 
-        <div class="info-dokumen" id="boxKeterangan">
-          <span>Dokumen yang Diserahkan:</span>
-          <p id="teksKeterangan">-</p>
+        <div class="doc-preview" id="boxKeterangan">
+          <div class="doc-preview-label">Rincian Dokumen</div>
+          <p class="doc-preview-text" id="teksKeterangan">-</p>
         </div>
 
-        <div class="form-group">
-          <label>2. Nama Jelas Penerima</label>
-          <input type="text" id="penerima" placeholder="Ketik nama yang menerima...">
+        <div class="field">
+          <label for="penerima" style="display:block; margin-bottom:6px;">Nama Lengkap Penerima</label>
+          <input type="text" id="penerima" placeholder="Ketik nama penerima..." autocomplete="off">
         </div>
 
-        <div class="form-group">
-          <label>3. Tanda Tangan Penerima (Coret di bawah)</label>
-          <div class="ttd-box">
-            <button type="button" class="btn-clear" onclick="hapusTTD()">Ulangi</button>
+        <div class="field">
+          <label style="display:block; margin-bottom:6px;">Tanda Tangan Penerima</label>
+          <div class="sig-wrapper">
+            <button type="button" class="btn-clear" onclick="hapusTTD()">Hapus</button>
+            <div class="sig-line"></div>
             <canvas id="canvasTTD"></canvas>
           </div>
         </div>
 
-        <button type="button" class="btn-primary" id="btnKirim" onclick="kirimTandaTerima()">SIMPAN TANDA TERIMA</button>
+        <button type="button" class="btn btn-dark" id="btnKirim" onclick="kirimTandaTerima()">Konfirmasi & Simpan</button>
       </div>
 
-      <div class="card notif" id="suksesContainer">
-        <h3>✅ Dokumen Terkirim!</h3>
-        <div class="badge-waktu" id="infoWaktu"></div>
-        <p style="font-size:14px; color:#475569;">Tanda terima sudah masuk ke sistem Admin.</p>
-        <button type="button" class="btn-primary" onclick="resetFormKurir()">Lanjut Pengiriman Berikutnya</button>
-      </div>
-    </div>
-
-    <!-- HALAMAN LOGIN ADMIN -->
-    <div id="viewPinAdmin" class="hidden">
-      <div class="card" style="text-align:center;">
-        <h2>🔐 Masuk Panel Admin</h2>
-        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Masukkan PIN Admin untuk mengelola daftar pengiriman & melihat bukti tanda tangan.</p>
-        <div class="form-group">
-          <input type="password" id="inputPin" placeholder="Masukkan PIN..." style="text-align:center; font-size:18px; letter-spacing:4px;">
+      <!-- State Sukses -->
+      <div class="card success-state" id="suksesContainer">
+        <div class="check-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </div>
-        <button type="button" class="btn-primary" id="btnLoginAdmin" onclick="cekPinAdmin()">MASUK</button>
+        <h2 class="section-title">Tanda Terima Tersimpan</h2>
+        <div class="time-pill" id="infoWaktu">-</div>
+        <p class="section-sub" style="margin-bottom:20px;">Bukti tanda tangan dan waktu terima telah tercatat otomatis di sistem.</p>
+        <button type="button" class="btn btn-dark" onclick="resetFormKurir()">Input Pengiriman Berikutnya</button>
       </div>
     </div>
 
-    <!-- HALAMAN PANEL ADMIN -->
+    <!-- ==================== VIEW PIN ADMIN ==================== -->
+    <div id="viewPinAdmin" class="hidden">
+      <div class="card" style="max-width:380px; margin:20px auto; text-align:center;">
+        <h2 class="section-title">Akses Panel Admin</h2>
+        <p class="section-sub">Masukkan PIN untuk mengelola jadwal & bukti pengiriman.</p>
+        <div class="field">
+          <input type="password" id="inputPin" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:700;">
+        </div>
+        <button type="button" class="btn btn-dark" id="btnLoginAdmin" onclick="cekPinAdmin()">Masuk</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW PANEL ADMIN ==================== -->
     <div id="viewAdmin" class="hidden">
+      
+      <!-- Form Input / Edit -->
       <div class="card">
-        <h2 id="judulFormAdmin">➕ Tambah Jadwal Pengiriman</h2>
+        <h2 class="section-title" id="judulFormAdmin">Jadwal Pengiriman Baru</h2>
+        <p class="section-sub">Data yang ditambahkan akan langsung muncul di HP kurir.</p>
         <input type="hidden" id="editRowId" value="">
         
-        <div class="form-group">
-          <label>Tujuan / Penerima (PT / Toko / Unit)</label>
-          <input type="text" id="adminTujuan" placeholder="Contoh: PT Maju Jaya / Unit A-12">
+        <div class="field">
+          <label style="display:block; margin-bottom:6px;">Tujuan / Penerima (PT / Toko / Unit)</label>
+          <input type="text" id="adminTujuan" placeholder="Misal: PT Maju Jaya / Unit A-12">
         </div>
 
-        <div class="form-group">
-          <label>Keterangan Dokumen</label>
-          <textarea id="adminKeterangan" rows="2" placeholder="Contoh: Invoice INV/001 & Faktur Pajak Asli"></textarea>
+        <div class="field">
+          <label style="display:block; margin-bottom:6px;">Keterangan Dokumen</label>
+          <textarea id="adminKeterangan" rows="2" placeholder="Misal: Invoice INV/001 & Faktur Pajak Asli"></textarea>
         </div>
 
-        <button type="button" class="btn-primary" id="btnSimpanAdmin" onclick="simpanTugasAdmin()">TAMBAH KE DAFTAR KURIR</button>
-        <button type="button" class="btn-secondary hidden" id="btnBatalEdit" onclick="batalEditAdmin()">Batal Edit</button>
+        <button type="button" class="btn btn-dark" id="btnSimpanAdmin" onclick="simpanTugasAdmin()">Simpan ke Daftar Kurir</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnBatalEdit" onclick="batalEditAdmin()">Batal Edit</button>
       </div>
 
+      <!-- List Monitoring -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h2 style="margin:0;">📋 Daftar Pengiriman</h2>
-          <button type="button" class="btn-sm btn-edit" onclick="muatData()">🔄 Refresh</button>
+        <div class="field-header" style="margin-bottom:12px;">
+          <h2 class="section-title" style="margin:0;">Riwayat & Status</h2>
+          <button type="button" class="link-action" onclick="muatData()">Segarkan</button>
         </div>
+
+        <div class="admin-controls">
+          <input type="text" id="searchAdmin" placeholder="Cari tujuan atau nama penerima..." oninput="renderListAdmin()" style="padding:10px 12px; font-size:14px;">
+          <div class="filter-pills">
+            <button type="button" class="pill active" onclick="setFilter('all', this)">Semua</button>
+            <button type="button" class="pill" onclick="setFilter('pending', this)">Belum Terkirim</button>
+            <button type="button" class="pill" onclick="setFilter('terkirim', this)">Terkirim</button>
+          </div>
+        </div>
+
         <div id="listAdminContainer">
-          <p style="text-align:center; color:#64748b; font-size:14px;">Memuat data...</p>
+          <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px 0;">Memuat data...</p>
         </div>
       </div>
+
     </div>
 
+  </main>
+
+  <!-- Modal Preview Tanda Tangan -->
+  <div class="modal-backdrop" id="modalTtd" onclick="tutupModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="field-header" style="margin-bottom:4px;">
+        <strong style="font-size:15px;" id="modalJudul">Bukti Tanda Tangan</strong>
+        <button type="button" class="link-action" style="color:var(--text-muted); font-size:18px;" onclick="document.getElementById('modalTtd').style.display='none'">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted);" id="modalSub">-</div>
+      <img id="modalGambar" class="modal-img" src="" alt="Tanda Tangan">
+      <div style="display:flex; gap:8px;">
+        <a id="modalLinkDrive" href="#" target="_blank" class="btn btn-dark" style="padding:10px; font-size:13px; text-decoration:none;">Buka File Asli</a>
+        <button type="button" class="btn btn-ghost" style="margin-top:0; padding:10px; font-size:13px;" onclick="document.getElementById('modalTtd').style.display='none'">Tutup</button>
+      </div>
+    </div>
   </div>
 
 <script>
-  // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+  // TEMPEL WEB APP URL GOOGLE APPS SCRIPT ANDA DI SINI
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbw9q30STbH6npwgdln4WiMtcSNIUvJUNXeLXB1hCuNlenlwyHcf6v0FT4FH4F_A0rfd/exec';
 
   let semuaData = [];
   let tugasPending = [];
   let adminSudahLogin = false;
+  let filterAktif = 'all';
 
   const canvas = document.getElementById('canvasTTD');
   const ctx = canvas.getContext('2d');
   let menggambar = false;
   let adaCoretan = false;
 
-  // Helper API untuk POST ke GAS (menghindari CORS preflight dengan text/plain)
   async function postGAS(payloadObj) {
     const response = await fetch(GAS_URL, {
       method: 'POST',
@@ -181,8 +658,9 @@
     ctx.scale(ratio, ratio);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = '#0f172a';
   }
 
@@ -210,6 +688,7 @@
         muatData();
       } else {
         document.getElementById('viewPinAdmin').classList.remove('hidden');
+        setTimeout(() => document.getElementById('inputPin').focus(), 100);
       }
     }
   }
@@ -227,19 +706,19 @@
         document.getElementById('inputPin').value = '';
         bukaTab('admin');
       } else {
-        alert('PIN salah!');
+        alert('PIN tidak sesuai.');
       }
     } catch (e) {
       alert('Gagal terhubung ke server.');
     } finally {
       btn.disabled = false;
-      btn.innerText = 'MASUK';
+      btn.innerText = 'Masuk';
     }
   }
 
   async function muatData() {
     const select = document.getElementById('pilihTugas');
-    select.innerHTML = '<option value="">Memuat daftar pengiriman...</option>';
+    select.innerHTML = '<option value="">Memuat daftar tujuan...</option>';
     document.getElementById('boxKeterangan').style.display = 'none';
 
     try {
@@ -252,19 +731,19 @@
         renderDropdownKurir();
         if (adminSudahLogin) renderListAdmin();
       } else {
-        select.innerHTML = '<option value="">Gagal memuat data.</option>';
+        select.innerHTML = '<option value="">Gagal memuat data</option>';
       }
     } catch (e) {
-      select.innerHTML = '<option value="">Koneksi error. Klik Segarkan.</option>';
+      select.innerHTML = '<option value="">Koneksi terputus. Klik Muat Ulang</option>';
     }
   }
 
   function renderDropdownKurir() {
     const select = document.getElementById('pilihTugas');
     if (tugasPending.length === 0) {
-      select.innerHTML = '<option value="">-- Tidak ada jadwal pengiriman --</option>';
+      select.innerHTML = '<option value="">Tidak ada jadwal pengiriman</option>';
     } else {
-      select.innerHTML = '<option value="">-- Ketuk untuk pilih tujuan --</option>';
+      select.innerHTML = '<option value="">Pilih tujuan pengiriman...</option>';
       tugasPending.forEach((item, index) => {
         const opt = document.createElement('option');
         opt.value = index;
@@ -285,23 +764,32 @@
     box.style.display = 'block';
   }
 
+  // Smooth Signature Drawing (Pointer Events)
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
-  function mulai(e) { e.preventDefault(); menggambar = true; adaCoretan = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
-  function gerak(e) { if (!menggambar) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); }
-  function berhenti() { menggambar = false; }
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    menggambar = true;
+    adaCoretan = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+  });
 
-  canvas.addEventListener('mousedown', mulai);
-  canvas.addEventListener('mousemove', gerak);
-  canvas.addEventListener('mouseup', berhenti);
-  canvas.addEventListener('touchstart', mulai, { passive: false });
-  canvas.addEventListener('touchmove', gerak, { passive: false });
-  canvas.addEventListener('touchend', berhenti);
+  canvas.addEventListener('pointermove', (e) => {
+    if (!menggambar) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('pointerup', () => { menggambar = false; });
+  canvas.addEventListener('pointercancel', () => { menggambar = false; });
 
   function hapusTTD() {
     ctx.fillStyle = '#ffffff';
@@ -321,14 +809,14 @@
     const penerima = document.getElementById('penerima').value.trim();
 
     if (idx === "" || !penerima || !adaCoretan) {
-      alert('Mohon pilih Tujuan, isi Nama Penerima, dan minta Tanda Tangan!');
+      alert('Harap pilih tujuan, isi nama penerima, dan bubuhkan tanda tangan.');
       return;
     }
 
     const tugasTerpilih = tugasPending[idx];
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#64748b';
     ctx.font = '10px sans-serif';
-    ctx.fillText(`Sah Digital: ${getStampText()} | ${penerima} (${tugasTerpilih.tujuan})`, 8, canvas.offsetHeight - 8);
+    ctx.fillText(`Sah Digital: ${getStampText()} | ${penerima} (${tugasTerpilih.tujuan})`, 10, canvas.offsetHeight - 8);
 
     const btn = document.getElementById('btnKirim');
     btn.disabled = true;
@@ -343,17 +831,17 @@
     try {
       const res = await postGAS({ action: 'simpanTandaTerima', payload: payload });
       if (res.status === 'sukses') {
-        document.getElementById('infoWaktu').innerText = 'Tercatat: ' + res.waktu;
+        document.getElementById('infoWaktu').innerText = res.waktu;
         document.getElementById('formContainer').style.display = 'none';
         document.getElementById('suksesContainer').style.display = 'block';
       } else {
         alert('Gagal menyimpan: ' + res.pesan);
       }
     } catch (e) {
-      alert('Koneksi bermasalah, coba lagi.');
+      alert('Koneksi bermasalah, silakan coba lagi.');
     } finally {
       btn.disabled = false;
-      btn.innerText = 'SIMPAN TANDA TERIMA';
+      btn.innerText = 'Konfirmasi & Simpan';
     }
   }
 
@@ -366,38 +854,80 @@
     muatData();
   }
 
+  // ==================== ADMIN FUNCTIONS ====================
+  function setFilter(status, el) {
+    filterAktif = status;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderListAdmin();
+  }
+
   function renderListAdmin() {
     const container = document.getElementById('listAdminContainer');
-    if (semuaData.length === 0) {
-      container.innerHTML = '<p style="text-align:center; color:#64748b; font-size:14px;">Belum ada data pengiriman.</p>';
+    const keyword = document.getElementById('searchAdmin').value.toLowerCase().trim();
+
+    const filtered = semuaData.filter(item => {
+      const isDone = item.status.toLowerCase() === 'terkirim';
+      if (filterAktif === 'pending' && isDone) return false;
+      if (filterAktif === 'terkirim' && !isDone) return false;
+      if (keyword && !item.tujuan.toLowerCase().includes(keyword) && !item.penerima.toLowerCase().includes(keyword) && !item.keterangan.toLowerCase().includes(keyword)) {
+        return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">Tidak ada data yang cocok.</p>';
       return;
     }
 
     let html = '';
-    semuaData.forEach(item => {
+    filtered.forEach(item => {
       const isDone = item.status.toLowerCase() === 'terkirim';
+      const safeTujuan = item.tujuan.replace(/'/g, "\\'");
+      const safeKet = item.keterangan.replace(/'/g, "\\'");
+      const safePenerima = item.penerima.replace(/'/g, "\\'");
+
       html += `
-        <div class="task-item">
-          <div class="task-header">
-            <div class="task-title">${item.tujuan}</div>
-            <span class="badge ${isDone ? 'badge-done' : 'badge-pending'}">${item.status}</span>
+        <div class="task-card">
+          <div class="task-top">
+            <div class="task-dest">${item.tujuan}</div>
+            <span class="status-tag ${isDone ? 'tag-done' : 'tag-pending'}">${item.status}</span>
           </div>
-          <div class="task-desc">📄 ${item.keterangan}</div>
+          <div class="task-doc">${item.keterangan}</div>
           ${isDone ? `
-            <div class="task-meta">
-              ✅ Diterima oleh: <b>${item.penerima}</b><br>
-              🕒 Waktu: ${item.waktu}
+            <div class="receipt-box">
+              <span>Penerima: <strong>${item.penerima}</strong></span>
+              <span style="color:var(--text-muted);">${item.waktu}</span>
             </div>
           ` : ''}
-          <div class="task-actions">
-            ${isDone && item.linkTtd ? `<a href="${item.linkTtd}" target="_blank" class="btn-sm btn-view">✍️ Lihat Tanda Tangan</a>` : ''}
-            ${!isDone ? `<button class="btn-sm btn-edit" onclick="siapkanEdit(${item.row}, '${item.tujuan.replace(/'/g, "\\'")}', '${item.keterangan.replace(/'/g, "\\'")}')">✏️ Edit</button>` : ''}
-            <button class="btn-sm btn-del" onclick="hapusTugas(${item.row}, '${item.tujuan.replace(/'/g, "\\'")}')">🗑️ Hapus</button>
+          <div class="card-actions">
+            ${isDone && item.linkTtd ? `<button type="button" class="btn-xs btn-xs-primary" onclick="lihatTtd('${item.linkTtd}', '${safeTujuan}', '${safePenerima}', '${item.waktu}')">Lihat TTD</button>` : ''}
+            ${!isDone ? `<button type="button" class="btn-xs" onclick="siapkanEdit(${item.row}, '${safeTujuan}', '${safeKet}')">Edit</button>` : ''}
+            <button type="button" class="btn-xs btn-xs-danger" onclick="hapusTugas(${item.row}, '${safeTujuan}')">Hapus</button>
           </div>
         </div>
       `;
     });
     container.innerHTML = html;
+  }
+
+  function lihatTtd(driveUrl, tujuan, penerima, waktu) {
+    // Konversi link view Google Drive menjadi direct image preview
+    const match = driveUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    const imgSrc = match ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800` : driveUrl;
+
+    document.getElementById('modalJudul').innerText = tujuan;
+    document.getElementById('modalSub').innerText = `Diterima oleh ${penerima} • ${waktu}`;
+    document.getElementById('modalGambar').src = imgSrc;
+    document.getElementById('modalLinkDrive').href = driveUrl;
+    document.getElementById('modalTtd').style.display = 'flex';
+  }
+
+  function tutupModal(e) {
+    if (e.target.id === 'modalTtd') {
+      document.getElementById('modalTtd').style.display = 'none';
+    }
   }
 
   async function simpanTugasAdmin() {
@@ -406,7 +936,7 @@
     const keterangan = document.getElementById('adminKeterangan').value.trim();
 
     if (!tujuan || !keterangan) {
-      alert('Tujuan dan Keterangan Dokumen wajib diisi!');
+      alert('Tujuan dan keterangan dokumen wajib diisi.');
       return;
     }
 
@@ -437,7 +967,7 @@
       alert('Terjadi kesalahan koneksi.');
     } finally {
       btn.disabled = false;
-      if (rowId === '') btn.innerText = 'TAMBAH KE DAFTAR KURIR';
+      if (rowId === '') btn.innerText = 'Simpan ke Daftar Kurir';
     }
   }
 
@@ -445,8 +975,8 @@
     document.getElementById('editRowId').value = row;
     document.getElementById('adminTujuan').value = tujuan;
     document.getElementById('adminKeterangan').value = keterangan;
-    document.getElementById('judulFormAdmin').innerText = '✏️ Edit Jadwal Pengiriman';
-    document.getElementById('btnSimpanAdmin').innerText = 'SIMPAN PERUBAHAN';
+    document.getElementById('judulFormAdmin').innerText = 'Edit Jadwal Pengiriman';
+    document.getElementById('btnSimpanAdmin').innerText = 'Simpan Perubahan';
     document.getElementById('btnBatalEdit').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -455,13 +985,13 @@
     document.getElementById('editRowId').value = '';
     document.getElementById('adminTujuan').value = '';
     document.getElementById('adminKeterangan').value = '';
-    document.getElementById('judulFormAdmin').innerText = '➕ Tambah Jadwal Pengiriman';
-    document.getElementById('btnSimpanAdmin').innerText = 'TAMBAH KE DAFTAR KURIR';
+    document.getElementById('judulFormAdmin').innerText = 'Jadwal Pengiriman Baru';
+    document.getElementById('btnSimpanAdmin').innerText = 'Simpan ke Daftar Kurir';
     document.getElementById('btnBatalEdit').classList.add('hidden');
   }
 
   async function hapusTugas(row, tujuan) {
-    if (!confirm(`Yakin ingin menghapus data pengiriman untuk "${tujuan}"?`)) return;
+    if (!confirm(`Hapus jadwal pengiriman untuk "${tujuan}"?`)) return;
     try {
       const res = await postGAS({ action: 'hapusTugas', row: row });
       if (res.status === 'sukses') muatData();
